@@ -24,6 +24,20 @@ if t.TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
+def _stringify_environment(
+    environment: dict[str, t.Any] | None,
+) -> dict[str, str] | None:
+    """Coerce environment values to strings.
+
+    YAML parses ``PORT: 1999`` as an int, but tmux expects all
+    environment values to be strings.  Return *None* when *environment*
+    is *None* so callers can pass the result straight through.
+    """
+    if environment is None:
+        return None
+    return {k: str(v) for k, v in environment.items()}
+
+
 def _wait_for_pane_ready(
     pane: Pane,
     timeout: float = 2.0,
@@ -536,7 +550,7 @@ class WorkspaceBuilder:
 
         if "environment" in self.session_config:
             for option, value in self.session_config["environment"].items():
-                self.session.set_environment(option, value)
+                self.session.set_environment(option, str(value))
 
         for window, window_config in self.iter_create_windows(session, append):
             assert isinstance(window, Window)
@@ -652,7 +666,7 @@ class WorkspaceBuilder:
                 attach=False,  # do not move to the new window
                 window_index=window_config.get("window_index", ""),
                 window_shell=window_shell,
-                environment=environment,
+                environment=_stringify_environment(environment),
             )
             assert isinstance(window, Window)
             window_log = TmuxpLoggerAdapter(
@@ -764,7 +778,7 @@ class WorkspaceBuilder:
                         pane_config=pane_config,
                         window_config=window_config,
                     ),
-                    environment=environment,
+                    environment=_stringify_environment(environment),
                 )
 
             assert isinstance(pane, Pane)
