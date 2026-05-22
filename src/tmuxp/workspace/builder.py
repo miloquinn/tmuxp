@@ -658,7 +658,7 @@ class WorkspaceBuilder:
             except (KeyError, IndexError):
                 pass
 
-            environment = panes[0].get("environment", window_config.get("environment"))
+            environment = panes[0].get("environment", window_config.get("environment")) if panes else window_config.get("environment")
 
             window = session.new_window(
                 window_name=window_name,
