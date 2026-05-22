@@ -54,6 +54,9 @@ def expand_cmd(p: dict[str, t.Any]) -> dict[str, t.Any]:
         ):
             cmds = []
 
+        # Filter out None entries (from YAML comments like ``# cmd``)
+        cmds = [c for c in cmds if c is not None]
+
         for cmd_idx, cmd in enumerate(cmds):
             if isinstance(cmd, str):
                 cmds[cmd_idx] = {"cmd": cmd}
